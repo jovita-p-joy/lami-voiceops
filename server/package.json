@@ -1,0 +1,22 @@
+{
+  "name": "lami-voiceops-server",
+  "version": "1.7.0",
+  "description": "Signaling server + translation pipeline for Lami VoiceOps",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test": "node --test --test-reporter=spec"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^18.0.10",
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.4"
+  }
+}

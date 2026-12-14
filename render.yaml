@@ -1,0 +1,40 @@
+# Render Blueprint: one free web service runs the whole app
+# (signaling server + translation proxy + frontend). See DEPLOY.md.
+services:
+  - type: web
+    name: lami-voiceops
+    runtime: node
+    plan: free
+    # Build and start from the repo root (not rootDir) so the server can
+    # serve ../public.
+    buildCommand: cd server && npm ci --omit=dev
+    startCommand: cd server && npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Optional: raises MyMemory's free limit to 10,000 characters/day.
+      - key: MYMEMORY_CONTACT_EMAIL
+        sync: false
+      # Set to your Render URL after the first deploy, e.g. https://lami-voiceops.onrender.com
+      - key: CORS_ORIGIN
+        sync: false
+      # Microsoft Translator (recommended): main translator. See DEPLOY.md Part D.
+      - key: AZURE_TRANSLATOR_KEY
+        sync: false
+      - key: AZURE_TRANSLATOR_REGION
+        sync: false
+      # Server voice (optional) for browsers without a Hindi voice. See DEPLOY.md Part D.
+      - key: AZURE_SPEECH_KEY
+        sync: false
+      - key: AZURE_SPEECH_REGION
+        sync: false
+      - key: STUN_URLS
+        value: stun:stun.l.google.com:19302
+      # TURN relay, needed when one phone is on mobile data. See DEPLOY.md.
+      - key: TURN_URLS
+        sync: false
+      - key: TURN_USERNAME
+        sync: false
+      - key: TURN_CREDENTIAL
+        sync: false

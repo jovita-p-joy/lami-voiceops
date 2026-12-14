@@ -1,0 +1,501 @@
+:root {
+  --asphalt: #1C1F26;
+  --asphalt-light: #262B35;
+  --highway-yellow: #FFB100;
+  --highway-yellow-dim: #cc8d00;
+  --teal-confirm: #2FD3B0;
+  --danger: #FF5C5C;
+  --text-primary: #F4F5F7;
+  --text-muted: #9AA1AC;
+  --border-soft: #333944;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0F1115;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--text-primary);
+}
+
+.phone-frame {
+  width: 390px;
+  max-width: 100vw;
+  min-height: 100vh;
+  background: var(--asphalt);
+  position: relative;
+  overflow: hidden;
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 430px) {
+  .phone-frame {
+    min-height: 780px;
+    height: 780px;
+    border-radius: 32px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+}
+
+.screen {
+  display: none;
+  flex-direction: column;
+  flex: 1;
+  animation: fade-in 0.25s ease;
+}
+.screen.active { display: flex; }
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Landing */
+#screen-landing {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+}
+.landing-mark { margin-bottom: 8px; }
+.brand {
+  font-size: 40px;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+.tagline {
+  color: var(--text-muted);
+  font-size: 15px;
+  margin: 0 0 32px 0;
+}
+
+/* Headings shared */
+h2 {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 8px 0 4px 0;
+  letter-spacing: -0.01em;
+}
+.subtext {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin: 0 0 24px 0;
+  line-height: 1.5;
+}
+
+/* Back button */
+.btn-back {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 20px;
+  align-self: flex-start;
+  padding: 4px 8px 4px 0;
+  cursor: pointer;
+  margin-bottom: 8px;
+}
+.btn-back:hover { color: var(--text-primary); }
+
+/* Primary button */
+.btn-primary {
+  margin-top: auto;
+  background: var(--highway-yellow);
+  color: var(--asphalt);
+  border: none;
+  border-radius: 14px;
+  padding: 16px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+.btn-primary:hover { background: var(--highway-yellow-dim); }
+.btn-primary:disabled {
+  background: var(--border-soft);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+/* Fields */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.field input {
+  background: var(--asphalt-light);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 14px;
+  color: var(--text-primary);
+  font-size: 15px;
+}
+.field input:focus {
+  outline: none;
+  border-color: var(--highway-yellow);
+}
+
+.search-bar {
+  background: var(--asphalt-light);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 12px 14px;
+  color: var(--text-primary);
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+.search-bar:focus { outline: none; border-color: var(--highway-yellow); }
+
+/* Role selection */
+.role-grid {
+  display: flex;
+  gap: 12px;
+}
+.role-card {
+  flex: 1;
+  background: var(--asphalt-light);
+  border: 1.5px solid var(--border-soft);
+  border-radius: 16px;
+  padding: 24px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: var(--text-primary);
+}
+.role-card:hover { border-color: var(--highway-yellow); }
+.role-icon { font-size: 32px; }
+.role-title { font-size: 15px; font-weight: 700; text-align: center; }
+.role-sub { font-size: 12px; color: var(--text-muted); text-align: center; }
+
+/* Option cards (language) */
+.option-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.option-list.horizontal { flex-direction: row; }
+
+.option-card {
+  background: var(--asphalt-light);
+  border: 1.5px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  cursor: pointer;
+  color: var(--text-primary);
+  text-align: left;
+  flex: 1;
+}
+.option-card.small {
+  align-items: center;
+  padding: 12px;
+  font-size: 13px;
+}
+.option-card:hover { border-color: var(--text-muted); }
+.option-card.active {
+  border-color: var(--highway-yellow);
+  background: rgba(255, 177, 0, 0.08);
+}
+.option-title { font-size: 17px; font-weight: 600; }
+.option-sub { font-size: 12px; color: var(--text-muted); }
+
+/* Platform chips */
+#platform-options {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+.chip {
+  background: var(--asphalt-light);
+  border: 1.5px solid var(--border-soft);
+  border-radius: 999px;
+  padding: 10px 16px;
+  color: var(--text-primary);
+  font-size: 13px;
+  cursor: pointer;
+}
+.chip.active {
+  border-color: var(--teal-confirm);
+  background: rgba(47, 211, 176, 0.1);
+  color: var(--teal-confirm);
+}
+.chip.hidden { display: none; }
+
+/* Call code (partner) */
+.call-code-box {
+  margin-top: 24px;
+  background: var(--asphalt-light);
+  border: 1.5px dashed var(--highway-yellow);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.call-code-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.call-code {
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--highway-yellow);
+}
+.call-code-status {
+  font-size: 13px;
+  color: var(--teal-confirm);
+}
+
+/* Call screen */
+#screen-call {
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+.call-header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.call-status { font-weight: 600; color: var(--teal-confirm); }
+.call-role { text-transform: capitalize; }
+
+.call-avatar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 20px 0;
+}
+.avatar-circle {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--asphalt-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  z-index: 1;
+}
+.pulse-ring {
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 2px solid var(--highway-yellow);
+  opacity: 0;
+}
+.pulse-ring.active {
+  animation: pulse 1.4s ease-out infinite;
+}
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+/* Live captions */
+.captions {
+  width: 100%;
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+  min-height: 60px;
+}
+.caption-bubble {
+  background: var(--asphalt-light);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.caption-bubble .caption-original {
+  color: var(--text-muted);
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+.caption-bubble .caption-translated {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.caption-bubble.mine { border-left: 3px solid var(--highway-yellow); }
+.caption-bubble.theirs { border-left: 3px solid var(--teal-confirm); }
+
+.call-banner {
+  background: rgba(255, 177, 0, 0.12);
+  border: 1px solid var(--highway-yellow);
+  color: var(--highway-yellow);
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.call-controls {
+  width: 100%;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.control-btn {
+  flex: 1;
+  border: none;
+  border-radius: 14px;
+  padding: 16px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--asphalt-light);
+  color: var(--text-primary);
+  border: 1.5px solid var(--border-soft);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.control-btn.danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #1a1a1a;
+  flex: 0.6;
+}
+.control-btn.translate {
+  flex: 1.6;
+  background: var(--highway-yellow);
+  color: var(--asphalt);
+  border-color: var(--highway-yellow);
+  font-size: 14px;
+}
+.control-btn.translate.holding {
+  background: var(--teal-confirm);
+  border-color: var(--teal-confirm);
+}
+.control-btn.translate:disabled {
+  background: var(--border-soft);
+  border-color: var(--border-soft);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+/* Inline error under a form (mic blocked, wrong call code, offline…) */
+.form-error {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 92, 92, 0.12);
+  color: var(--danger);
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+.form-error[hidden] { display: none; }
+
+/* Six languages: let the list scroll on short screens */
+#language-options { overflow-y: auto; min-height: 0; flex: 0 1 auto; }
+#language-options .option-card { flex: 0 0 auto; }
+
+/* ---------- Test mode ---------- */
+.tm-toggle {
+  background: var(--asphalt-light);
+  color: var(--highway-yellow);
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tm-badge { margin-top: 24px; font-size: 12px; color: var(--highway-yellow); }
+.tm-badge a { color: var(--highway-yellow); }
+.tm-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: var(--asphalt);
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+}
+.tm-panel[hidden] { display: none; }
+.tm-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.tm-close { background: none; border: none; color: var(--text-primary); font-size: 26px; cursor: pointer; line-height: 1; }
+.tm-body { overflow-y: auto; flex: 1; font-size: 13px; }
+.tm-section-title { margin: 14px 0 6px; color: var(--text-muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+.tm-table { width: 100%; border-collapse: collapse; }
+.tm-table th, .tm-table td { text-align: left; padding: 5px 4px; border-bottom: 1px solid var(--border-soft); }
+.tm-table th { color: var(--text-muted); font-weight: 500; }
+.tm-total td { font-weight: 700; color: var(--highway-yellow); }
+.tm-acc { margin-top: 8px; color: var(--text-muted); }
+.tm-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.tm-btn {
+  flex: 1;
+  background: var(--asphalt-light);
+  color: var(--text-primary);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  padding: 9px 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.tm-btn.danger { color: var(--danger); }
+.tm-empty { color: var(--text-muted); }
+.tm-row { background: var(--asphalt-light); border-radius: 12px; padding: 10px; margin-bottom: 8px; }
+.tm-row-head { display: flex; justify-content: space-between; color: var(--text-muted); font-size: 12px; }
+.tm-row-total { color: var(--highway-yellow); font-weight: 700; }
+.tm-row-text { margin-top: 4px; }
+.tm-row-text.translated { color: var(--teal-confirm); }
+.tm-row-stages { margin-top: 4px; color: var(--text-muted); font-size: 11px; }
+.tm-row-marks { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--text-muted); flex-wrap: wrap; }
+.tm-mark {
+  width: 30px; height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.tm-mark.yes { background: var(--teal-confirm); color: #0F1115; border-color: var(--teal-confirm); }
+.tm-mark.no { background: var(--danger); color: #0F1115; border-color: var(--danger); }
+
+/* ---------- Call screen: buttons always visible, only captions scroll ----------
+   Without this the screen grew with every caption and pushed the controls
+   below the bottom edge (seen after ~9 captions in testing). */
+.screen { min-height: 0; }
+.phone-frame:has(#screen-call.active) {
+  height: 100vh;
+  height: 100dvh;
+}
+@media (min-width: 430px) {
+  .phone-frame:has(#screen-call.active) { height: 780px; }
+}
+#screen-call .call-header,
+#screen-call .call-avatar,
+#screen-call .call-banner,
+#screen-call .call-controls { flex-shrink: 0; }
+#screen-call .captions { flex: 1 1 0; min-height: 0; }

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lami — Device check</title>
+<link rel="stylesheet" href="style.css" />
+<style>
+  body { align-items: flex-start; }
+  .check-wrap { width: 100%; max-width: 760px; padding: 24px 16px 48px; }
+  .check-wrap h1 { font-size: 24px; margin: 0 0 4px; }
+  .check-wrap p.lead { color: var(--text-muted); margin: 0 0 16px; font-size: 14px; line-height: 1.4; }
+  .device { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; word-break: break-word; }
+  table.check { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.check th, table.check td { text-align: left; padding: 10px 6px; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
+  table.check th { color: var(--text-muted); font-weight: 500; }
+  .ok { color: var(--teal-confirm); }
+  .bad { color: var(--danger); }
+  .pending { color: var(--text-muted); }
+  .detail { display: block; color: var(--text-muted); font-size: 11px; margin-top: 3px; }
+  .small-btn {
+    background: var(--asphalt-light); color: var(--text-primary);
+    border: 1px solid var(--border-soft); border-radius: 8px;
+    padding: 5px 9px; font-size: 12px; cursor: pointer; margin-top: 4px;
+  }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
+  .bar .small-btn { padding: 9px 12px; font-size: 13px; }
+  textarea { width: 100%; height: 150px; background: var(--asphalt-light); color: var(--text-primary); border: 1px solid var(--border-soft); border-radius: 8px; padding: 8px; font-family: monospace; font-size: 12px; }
+  a { color: var(--highway-yellow); }
+</style>
+</head>
+<body>
+<div class="check-wrap">
+  <h1>Device check</h1>
+  <p class="lead">
+    Shows what <strong>this</strong> device and browser can do in each language:
+    recognise speech, speak a voice, and translate. Run it on each phone you test with.
+    For speech, tap <em>Test</em> and say anything in that language within 6 seconds.
+    Voices differ by browser and phone; Microsoft Edge offers the most.
+    When the browser has no voice, Lami uses the <strong>server voice</strong> instead (if it's set up), so it works in any browser.
+  </p>
+  <div class="device" id="device"></div>
+
+  <div class="bar">
+    <button class="small-btn" id="btn-translate-all">Check all translations</button>
+    <button class="small-btn" id="btn-copy">Copy results as table</button>
+    <a class="small-btn" href="/" style="text-decoration:none">← Back to Lami</a>
+  </div>
+
+  <table class="check">
+    <thead><tr><th>Language</th><th>Speech recognition</th><th>Browser voice</th><th>Server voice</th><th>Translation (from English)</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <p class="lead" style="margin-top:16px">Copied table (paste into the README or your notes):</p>
+  <textarea id="out" readonly></textarea>
+</div>
+
+<script>
+const LANGS = [
+  { code: "en", name: "English", bcp: "en-IN" },
+  { code: "hi", name: "Hindi", bcp: "hi-IN" },
+];
+const SOURCE = "Where are you? I am at the gate.";
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const results = {}; // code -> { stt, voice, mt } each { ok, text }
+let serverTts = null; // true/false once /api/config answers
+const serverAudio = new Audio();
+LANGS.forEach((l) => (results[l.code] = { stt: null, voice: null, server: null, mt: l.code === "en" ? { ok: true, text: "source language" } : null, sample: l.code === "en" ? SOURCE : null }));
+
+document.getElementById("device").textContent = "Device: " + navigator.userAgent;
+
+function cell(state, fallback) {
+  const span = document.createElement("span");
+  if (!state) { span.className = "pending"; span.textContent = fallback; return span; }
+  span.className = state.ok ? "ok" : "bad";
+  span.textContent = (state.ok ? "✓ " : "✗ ") + state.label;
+  if (state.text) { const d = document.createElement("span"); d.className = "detail"; d.textContent = state.text; span.append(d); }
+  return span;
+}
+
+function render() {
+  const tbody = document.getElementById("rows");
+  tbody.replaceChildren();
+  for (const l of LANGS) {
+    const r = results[l.code];
+    const tr = document.createElement("tr");
+    const tdName = document.createElement("td"); tdName.textContent = l.name;
+
+    const tdStt = document.createElement("td");
+    tdStt.append(cell(r.stt, SR ? "not tested" : ""));
+    if (!SR) tdStt.replaceChildren(cell({ ok: false, label: "not supported in this browser" }));
+    else { const b = btn("Test", () => testStt(l)); tdStt.append(document.createElement("br"), b); }
+
+    const tdVoice = document.createElement("td");
+    tdVoice.append(cell(r.voice, "checking…"));
+    if (r.voice && r.voice.ok) tdVoice.append(document.createElement("br"), btn("Play sample", () => play(l)));
+
+    const tdServer = document.createElement("td");
+    if (serverTts === false) tdServer.append(cell({ ok: false, label: "not set up", text: "Add an Azure Speech key on the server" }));
+    else if (serverTts === null) tdServer.append(cell(null, "checking…"));
+    else {
+      tdServer.append(cell(r.server, "not tested"), document.createElement("br"), btn("Play", () => testServerVoice(l)));
+    }
+
+    const tdMt = document.createElement("td");
+    tdMt.append(cell(r.mt ? { ...r.mt, label: r.mt.label || (r.mt.ok ? "works" : "failed") } : null, "not checked"));
+
+    tr.append(tdName, tdStt, tdVoice, tdServer, tdMt);
+    tbody.append(tr);
+  }
+  document.getElementById("out").value = toTable();
+}
+
+function btn(label, fn) {
+  const b = document.createElement("button");
+  b.className = "small-btn"; b.textContent = label; b.onclick = fn;
+  return b;
+}
+
+// ---- voices ----
+function loadVoices() {
+  return new Promise((resolve) => {
+    if (!("speechSynthesis" in window)) return resolve([]);
+    const v = speechSynthesis.getVoices();
+    if (v.length) return resolve(v);
+    speechSynthesis.onvoiceschanged = () => resolve(speechSynthesis.getVoices());
+    setTimeout(() => resolve(speechSynthesis.getVoices()), 1500);
+  });
+}
+
+async function checkVoices() {
+  const voices = await loadVoices();
+  for (const l of LANGS) {
+    if (!("speechSynthesis" in window)) { results[l.code].voice = { ok: false, label: "not supported in this browser" }; continue; }
+    const v = voices.find((x) => x.lang === l.bcp) || voices.find((x) => x.lang.replace("_", "-").startsWith(l.code + "-") || x.lang === l.code);
+    results[l.code].voice = v ? { ok: true, label: "available", text: v.name, voice: v } : { ok: false, label: "no voice in this browser", text: "Translations show as text only. Try Microsoft Edge." };
+  }
+  render();
+}
+
+function play(l) {
+  const r = results[l.code];
+  const u = new SpeechSynthesisUtterance(r.sample || SOURCE);
+  u.lang = l.bcp;
+  if (r.voice && r.voice.voice) u.voice = r.voice.voice;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+
+// ---- speech recognition ----
+function testStt(l) {
+  const r = results[l.code];
+  r.stt = { ok: false, label: "listening… speak now", text: "" };
+  render();
+  const rec = new SR();
+  rec.lang = l.bcp;
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+  let heard = "";
+  let error = null;
+  const stopTimer = setTimeout(() => { try { rec.stop(); } catch {} }, 6000);
+  rec.onresult = (e) => { heard = Array.from(e.results).map((x) => x[0].transcript).join(" "); };
+  rec.onerror = (e) => { error = e.error; };
+  rec.onend = () => {
+    clearTimeout(stopTimer);
+    if (heard) r.stt = { ok: true, label: "works", text: `heard: "${heard}"` };
+    else if (error === "language-not-supported") r.stt = { ok: false, label: "language not supported" };
+    else if (error === "not-allowed") r.stt = { ok: false, label: "microphone blocked" };
+    else if (error === "network") r.stt = { ok: false, label: "needs internet" };
+    else r.stt = { ok: false, label: "heard nothing", text: error ? `error: ${error}` : "try again and speak clearly" };
+    render();
+  };
+  try { rec.start(); } catch (e) { r.stt = { ok: false, label: "could not start", text: String(e.message || e) }; render(); }
+}
+
+// ---- server voice (Azure) ----
+async function checkServerTts() {
+  try {
+    const cfg = await (await fetch("/api/config")).json();
+    serverTts = Boolean(cfg.serverTts);
+  } catch { serverTts = false; }
+  render();
+}
+
+async function testServerVoice(l) {
+  const r = results[l.code];
+  r.server = { ok: false, label: "loading…" };
+  render();
+  try {
+    const res = await fetch(`/api/tts-check?lang=${l.code}`);
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      r.server = { ok: false, label: body.error === "tts-quota" ? "monthly limit reached" : "failed", text: body.error || "" };
+      return render();
+    }
+    const voice = res.headers.get("X-Lami-Voice") || "";
+    serverAudio.src = URL.createObjectURL(await res.blob());
+    await serverAudio.play();
+    r.server = { ok: true, label: "works", text: voice };
+  } catch (e) {
+    r.server = { ok: false, label: "couldn't play", text: String(e.message || e) };
+  }
+  render();
+}
+
+// ---- translation ----
+async function checkTranslations() {
+  for (const l of LANGS) {
+    if (l.code === "en") continue;
+    const r = results[l.code];
+    r.mt = { ok: false, label: "checking…" };
+    render();
+    try {
+      const res = await fetch(`/api/check-translate?to=${l.code}`);
+      const body = await res.json();
+      if (body.ok) {
+        r.mt = { ok: true, label: "works", text: `${body.translated} (${body.ms} ms)` };
+        r.sample = body.translated;
+      } else {
+        r.mt = { ok: false, label: body.error === "translation-quota" ? "daily limit reached" : "failed" };
+      }
+    } catch {
+      r.mt = { ok: false, label: "server unreachable" };
+    }
+    render();
+  }
+}
+
+// ---- copyable table ----
+function word(state) {
+  if (!state) return "not tested";
+  return (state.ok ? "✓ " : "✗ ") + (state.label || "");
+}
+function toTable() {
+  const lines = [
+    "| Language | Speech recognition | Browser voice | Server voice | Translation (en →) |",
+    "|---|---|---|---|---|",
+  ];
+  for (const l of LANGS) {
+    const r = results[l.code];
+    const server = serverTts === false ? "✗ not set up" : word(r.server);
+    lines.push(`| ${l.name} | ${word(r.stt)} | ${word(r.voice)} | ${server} | ${l.code === "en" ? "—" : word(r.mt)} |`);
+  }
+  return `Device: ${navigator.userAgent}\n\n` + lines.join("\n");
+}
+
+document.getElementById("btn-translate-all").onclick = checkTranslations;
+document.getElementById("btn-copy").onclick = async () => {
+  const text = toTable();
+  try { await navigator.clipboard.writeText(text); alert("Copied."); }
+  catch { const t = document.getElementById("out"); t.select(); document.execCommand("copy"); alert("Copied."); }
+};
+
+render();
+checkVoices();
+checkServerTts();
+</script>
+</body>
+</html>

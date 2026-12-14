@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>Lami — Speak Any Language</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="phone-frame">
+
+  <!-- SCREEN 1: Landing -->
+  <section class="screen active" id="screen-landing">
+    <div class="landing-mark">
+      <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+        <path d="M32 4C18 4 8 15 8 28c0 18 24 32 24 32s24-14 24-32C56 15 46 4 32 4z" fill="#FFB100"/>
+        <circle cx="32" cy="27" r="10" fill="#1C1F26"/>
+      </svg>
+    </div>
+    <h1 class="brand">Lami</h1>
+    <p class="tagline">Talk to anyone, in any language.</p>
+    <button class="btn-primary" id="btn-get-started">Get started</button>
+  </section>
+
+  <!-- SCREEN 2: Role choice -->
+  <section class="screen" id="screen-role">
+    <button class="btn-back" data-back="screen-landing">&larr;</button>
+    <h2>Who are you?</h2>
+    <p class="subtext">This decides what we set up next.</p>
+    <div class="role-grid">
+      <button class="role-card" data-role="partner">
+        <span class="role-icon">🛵</span>
+        <span class="role-title">Delivery Partner</span>
+        <span class="role-sub">I deliver orders</span>
+      </button>
+      <button class="role-card" data-role="customer">
+        <span class="role-icon">🏠</span>
+        <span class="role-title">Customer</span>
+        <span class="role-sub">I placed an order</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- SCREEN 3a: Partner sign up -->
+  <section class="screen" id="screen-signup-partner">
+    <button class="btn-back" data-back="screen-role">&larr;</button>
+    <h2>Tell us about you</h2>
+    <p class="subtext">This helps customers know who's on the way.</p>
+    <label class="field">
+      <span>Full name</span>
+      <input type="text" id="input-partner-name" placeholder="e.g. Ramesh Kumar" />
+    </label>
+    <label class="field">
+      <span>Email</span>
+      <input type="email" id="input-partner-email" placeholder="you@example.com" />
+    </label>
+    <button class="btn-primary" id="btn-partner-to-language">Continue</button>
+  </section>
+
+  <!-- SCREEN 3b: Customer sign up (shorter — no delivery details) -->
+  <section class="screen" id="screen-signup-customer">
+    <button class="btn-back" data-back="screen-role">&larr;</button>
+    <h2>What should we call you?</h2>
+    <p class="subtext">Just your name — nothing else needed.</p>
+    <label class="field">
+      <span>Full name</span>
+      <input type="text" id="input-customer-name" placeholder="e.g. Priya Sharma" />
+    </label>
+    <button class="btn-primary" id="btn-customer-to-language">Continue</button>
+  </section>
+
+  <!-- SCREEN 4: Language preference (shared) -->
+  <section class="screen" id="screen-language">
+    <button class="btn-back" id="btn-language-back">&larr;</button>
+    <h2>Your preferred language</h2>
+    <p class="subtext">Calls will be translated into this language for you.</p>
+    <div class="option-list" id="language-options">
+      <button class="option-card" data-lang="hi">
+        <span class="option-title">हिंदी</span>
+        <span class="option-sub">Hindi</span>
+      </button>
+      <button class="option-card" data-lang="en">
+        <span class="option-title">English</span>
+        <span class="option-sub">English</span>
+      </button>
+    </div>
+    <button class="btn-primary" id="btn-language-continue" disabled>Continue</button>
+  </section>
+
+  <!-- SCREEN 5: Platforms (partner only) -->
+  <section class="screen" id="screen-platforms">
+    <button class="btn-back" data-back="screen-language">&larr;</button>
+    <h2>Which platforms do you deliver for?</h2>
+    <p class="subtext">Select all that apply. You can add more later.</p>
+    <input type="text" class="search-bar" id="platform-search" placeholder="Search platforms..." />
+    <div class="option-list" id="platform-options">
+      <button class="chip" data-platform="Swiggy">Swiggy</button>
+      <button class="chip" data-platform="Zomato">Zomato</button>
+      <button class="chip" data-platform="Zepto">Zepto</button>
+      <button class="chip" data-platform="Blinkit">Blinkit</button>
+      <button class="chip" data-platform="Amazon Flex">Amazon Flex</button>
+      <button class="chip" data-platform="BigBasket">BigBasket</button>
+    </div>
+    <button class="btn-primary" id="btn-finish-onboarding">Finish setup</button>
+  </section>
+
+  <!-- SCREEN 6a: Partner home — creates a call code -->
+  <section class="screen" id="screen-home-partner">
+    <h2>Welcome, <span id="home-partner-name">Partner</span></h2>
+    <p class="subtext">Start a call and share the code with your customer.</p>
+    <button class="btn-primary" id="btn-create-call">Start new call</button>
+    <div class="call-code-box" id="call-code-box" hidden>
+      <span class="call-code-label">Share this code</span>
+      <span class="call-code" id="call-code-display"></span>
+      <span class="call-code-status" id="call-code-status">Waiting for customer to join…</span>
+    </div>
+    <p class="form-error" id="partner-error" role="alert" hidden></p>
+  </section>
+
+  <!-- SCREEN 6b: Customer home — joins with a code -->
+  <section class="screen" id="screen-home-customer">
+    <h2>Welcome, <span id="home-customer-name">Customer</span></h2>
+    <p class="subtext">Enter the call code your delivery partner shared.</p>
+    <label class="field">
+      <span>Call code</span>
+      <input type="text" id="input-join-code" placeholder="e.g. AB3XQ" style="text-transform:uppercase" />
+    </label>
+    <p class="form-error" id="customer-error" role="alert" hidden></p>
+    <button class="btn-primary" id="btn-join-call">Join call</button>
+  </section>
+
+  <!-- SCREEN 7: Call screen -->
+  <section class="screen" id="screen-call">
+    <div class="call-header">
+      <div class="call-status" id="call-status">Connecting…</div>
+      <div class="call-role" id="call-role-label"></div>
+    </div>
+
+    <div class="call-avatar">
+      <div class="pulse-ring" id="pulse-ring"></div>
+      <div class="avatar-circle">👤</div>
+    </div>
+
+    <div class="captions" id="captions"></div>
+
+    <div class="call-banner" id="translate-banner" role="status" aria-live="polite" hidden>
+      <span id="translate-banner-text">Translation started…</span>
+    </div>
+
+    <audio id="remote-audio" autoplay playsinline webkit-playsinline></audio>
+
+    <div class="call-controls">
+      <button class="control-btn danger" id="btn-end-call">End</button>
+      <button class="control-btn translate" id="btn-start-speech">Start speech</button>
+      <button class="control-btn" id="btn-end-speech" disabled>End speech</button>
+    </div>
+  </section>
+
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+<script src="testmode.js"></script>
+</body>
+</html>
